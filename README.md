@@ -1,176 +1,138 @@
-# 守护夜排档 Wok-ing Dead
+# Guarding the Night Stand: Wok-ing Dead
 
-雨夜的唐人街已经沦陷，接你的卡车要等三份外卖齐了才来。杀敌攒镬气、一路加菜，子弹自己捡，红包自己抢；点起三口灶，
-颠锅、到点回灶、打包，关底「招牌菜」就会上桌，放倒它，再从东端的检疫关卡杀出去。
+The rain-soaked Chinatown is already in chaos; your truck arrives only once all three orders are in. Kill enemies, gather "goulash energy" (goulash energy), add dishes along the way; bullets are collected on your own, red packets snatched by yourself; light three stoves, stir, return to the stove when time is up, pack, and the signature dish finally reaches the table — knock it down, then clear the quarantine level at the east end.
 
-界面支持简体中文、繁體中文、English、日本語：首次打开按浏览器语言选择，标题页右上角和「设置」里可以随时切换，
-`?lang=zh-CN|zh-TW|en|ja` 可直接指定。
+The interface supports Simplified Chinese, Traditional Chinese, English, and Japanese: on first open, choose a language based on the browser language; the top-right corner of the title page and the "Settings" panel can switch it anytime, and `?lang=zh-CN|zh-TW|en|ja` can specify it directly.
 
-本项目基于从 https://claude.ai/artifact/BGY1SztrAYcJQHSsnHHGmp 提取的浏览器 FPS「Saltline」（下载日期 2026-11-11），
-保留原版的渲染、武器、输入和任务框架，把场景从集装箱码头换成唐人街，把敌人从机器人换成僵尸，并重做了名称、界面和文案。
-目前只有金龙街地图；旧的 `?lvl=harbor` 链接也会进入唐人街。港区场景的[可读参考代码](references/saltline-harbor/README.md)和 `upstream/artifact.html` 原始发布包均保留。
+This project is based on the browser FPS "Saltline" extracted from https://claude.ai/artifact/BGY1SztrAYcJQHSsnHHGmp (download date 2026-11-11), preserving the original rendering, weapons, input, and task framework, replacing the scene from the container port with Chinatown, replacing the enemies from robots with zombies, and redoing the names, interface, and copy. Only the Golden Dragon Street map is available for now; old `?lvl=harbor` links also enter Chinatown. The readable reference code of the port scenario and the original release package `upstream/artifact.html` are preserved.
 
-## 开始开发
+## Development Setup
 
-`main` 上的提交会自动部署到线上：小改动可以直接推 `main`，大改动走 Pull Request，流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。
-AI 编程助手的工作说明在 [AGENTS.md](AGENTS.md)。
+Commits on `main` deploy to the online version automatically: small changes can be pushed directly to `main`, large changes go through a Pull Request; see [CONTRIBUTING.md](CONTRIBUTING.md). The working notes for AI programming assistants are in [AGENTS.md](AGENTS.md).
 
-需要 Node.js 22（参见 `.nvmrc`）。
+You need Node.js 22 (see `.nvmrc`).
 
 ```sh
 npm ci
 npm run dev
 ```
 
-打开 http://127.0.0.1:5173/ 。点击「开镬」开始：WASD 移动，鼠标瞄准，左键射击，右键副攻击（部分武器分支可用；现有武器均不开镜），R 换弹，
-数字键 1–9 按捡到的顺序选武器，滚轮依次切换，Q 回到上一把、按住 Q 打开武器轮盘，出小票时点小票或按 1 2 3 选，按住 E 切断警报器，
-Shift 冲刺，C 蹲下，Esc 暂停。手机上点屏幕下方的武器栏换武器，长按「切枪」打开武器轮盘。浏览器需要 WebGL 2；鼠标锁定和声音需要一次真实点击。
+Open http://127.0.0.1:5173/ . Click "Open the Wok" to start: WASD to move, mouse to aim, left click to shoot, right click for the alternate attack (some weapons support a variant; existing weapons do not use a scope), R to reload, number keys 1–9 to select a weapon in the order picked up, the scroll wheel cycles through them, Q to go back to the previous weapon, hold Q to open the weapon wheel, when a ticket is issued tap the ticket or press 1 2 3 to select, hold E to cut off the alarm, Shift to sprint, C to crouch, Esc to pause. On mobile, tap the weapon bar at the bottom of the screen to switch weapons, and hold "Switch" to open the weapon wheel. The browser needs WebGL 2; pointer lock and audio require one real click.
 
 ```sh
-npm run check    # JavaScript 语法、格式和数值护栏检查
-npm run balance  # 改了数值后重新生成 docs/balance-report.md
-npm run build    # 生成 dist/，包含本地调试 source map
-npm run preview  # 预览构建产物
-npm test         # 不开浏览器的测试（僵尸导航、游玩日志）
+npm run check    # JavaScript syntax, format, and numeric guard checks
+npm run balance  # regenerate docs/balance-report.md after changing numbers
+npm run build    # generate dist/, including local debug source maps
+npm run preview  # preview the build output
+npm test         # non-browser tests (zombie navigation, play logs)
 npm run verify   # check + build + npm test
-npm run test:e2e # 浏览器里的真实点击冒烟测试（暂停使用；先 build，首次运行前 npx playwright install chromium）
-npm run format   # 格式化开发文件
-npm run build:single  # 生成单文件 dist-single/wok-ing-dead.html（约 35 MB，可直接双击打开或作为文件发送）
+npm run test:e2e # browser-based real-click smoke tests (paused; run build first, and npx playwright install chromium before first run)
+npm run format   # format development files
+npm run build:single  # generate the single-file dist-single/wok-ing-dead.html (about 35 MB, can be opened directly or sent as a file)
 ```
 
-单文件版把脚本、样式、贴图、模型、音效和字体都以 base64 嵌在页面里，由页面开头的小段代码把 `assets/...` 请求转到这些内嵌数据。
-所有字体都是仓库里的本地文件，构建不需要联网，页面运行时也不访问任何外部字体服务。
+The single-file version embeds scripts, styles, textures, models, audio, and fonts in the page via base64; a small code block at the beginning of the page converts `assets/...` requests to these embedded data.
+All fonts are local files in the repository; building requires no network, and the page runtime does not access any external font service.
 
-## 玩法
+## Gameplay
 
-- **套餐**：一关约十分钟的肉鸽关卡（幸存者类）。规则在 `src/chinatown/run.js`，全部数值在 `src/chinatown/runtune.js` 的 `RUN` 里。
-  - **三口灶**：死者不分波，持续涌来：前菜、热炒、大菜、猛火四道，越往后越多、越快，热炒起混入会自爆的「胀尸」。
-    每点一口灶进入下一道。一口灶炒一道菜：颠三次锅（锅端在手上，开不了枪，可以走，每颠一下朝身前喷火），每次颠完放回灶上，菜自己炒，
-    这段时间人可以走开，但到点要回来接着颠，回来晚了会糊，放太久就烧焦；三次之后打包带走。三袋外卖齐了，关底「招牌菜」上桌，放倒它出口才开，撤离即通关。
-  - **武器不限数量**：开局「点主菜」三选一；之后升级小票里会出新武器，街上每局还有五个武器箱。手枪 LK-4 无限弹、最弱，保底用。
-    共十四把：LK-9、LK-4 加上 `arsenal/` 里的十二把。开局只有六把可选，其余按累计战绩解锁（击杀数、见过关底、通关、
-    关掉全部警报、中辣以上通关），存在 `wokingdead.profile.v1`。目前只开放微辣：中辣和变态辣在菜单上锁着，
-    以后作为新关卡再开，所以「中辣以上通关」解锁的青龙关刀暂时拿不到。
-  - **四种弹药，都要捡**：子弹、重弹、火货、五金，各有上限，同类武器共用；符箓和两把近战不吃弹药。来源是死者掉的弹药包
-    （四种随机，手上那把缺的那种更容易出）、亮灯的补给箱（十二个位置里每局八个有货，每种两个，灯的颜色就是种类，
-    取走后一分钟补一次，第一次要自己找；屏幕上的标记走近了才出现，远处靠灯找）、制服尸。打空了会自动换到还有弹的武器。
-    **换一次弹，身上所有武器的弹匣都装满**（各扣各的弹药），所以打空了先切枪，找个空档再换弹。
-  - **开局的街是安静的**：十几只行尸散在街上游走，不会主动过来；走近、打到它、或者在它附近开枪，它才扑上来。
-    前菜阶段新出现的也是游走的，从热炒开始才直接冲着玩家来。
-  - **灶的细节**：街上三处大排档的油桶灶（原来警报器的位置），开局都是冷的，顺序自定，一次只能炒一道。
-    尸潮随三次颠锅逐级加码：第一次端锅时人少，第三次颠完最多，第二段开场来两群快尸，第三段来一只精英；每点过一口，
-    下一口再凶一档。到点没回灶，过 15 秒糊一次（每糊一次奖励降一档），再放 30 秒烧焦（照样算一袋，但什么都不给）。
-    每道菜都回血、给红包，另有三种随机的招牌（例汤加生命上限、备料补满并加弹药上限、利是多给红包），每局打乱，
-    打包才揭晓。数值在 `RUN.stove`。
-  - **不自动回血**：生命靠捡和选。击杀掉外卖盒（白盒子，回 25；血少时更容易掉，精英必掉三盒），
-    老火汤加上限并立刻回这一截，关底登场前回满。数值在 `RUN.heal`。
-  - **镬气换调料**：击杀攒镬气，满了升一级，三张小票选一张（十二种调料，各三层：伤害、射速、弹药上限、换弹、生命、移速、
-    击杀爆炸、掉落，以及点燃、感电、蚀骨、贴符四种附魔）。选的时候街上几乎停住、画面压暗，鼠标放开，玩家停手点单，不限时间。
-  - **精英与关底**：精英「硬菜」第 110 秒起每隔一分钟左右来一只，一只比一只血厚、手重，两种轮着来：
-    剥皮的大个子血厚，黑帮打扮的「猎手」血少一半但追得上人、手更重；关底登场时玩家回满血。
-  - **各有各的样子**：关底、两种精英、会自爆的胀尸和成群的快尸各用一个专门的模型（`RUN.bodies`），不再只靠发光的颜色区分。
-    快尸三只一群，从同一个地方冒出来一起冲，血薄、比跑尸还快，从热炒开始出现。这些模型在开局后才下载，
-    没到之前仍是原来的样子；角色贴图按画质分档（`zombietune.js` 的 `BODY_TEX`：`low` 全部 1024，`medium` 新模型 1024，更高用 2048 的原图）。
-    手机默认是 `low`，在设置里调高后和电脑同样对待，重新进入页面后生效。
-  - **红包升武器**：精英「硬菜」、出餐的灶和关底掉红包，捡到时**手上那把**升一级（最高五级）；升到三级时在甲、乙两种形态里选一种。
-    一局大约十个红包：够把两把升满，或者把五把升到三级——专精还是全用，由玩家自己取舍。
-  - **状态与反应**：灼烧、感电、蚀骨、镇压四种状态，两两相遇触发爆燃、导电雾、焚符、引雷。
-  - **警报**：三座警报是可选的「爆单」：关一座引来半分钟尸潮，期间镬气翻倍，弹药补满，掉一个红包。
-    结算时通关记 2 分，每关一座加 1 分。
-- **吃到饱**：无尽波次，波次间补给和回血，记录最高分（沿用原版规则）。
-- 僵尸：普通行尸（部分会奔跑，打断腿后改为爬行）、体型更大的重型僵尸；套餐里另有发绿光的胀尸（近身或被打死时爆炸，
-  也会炸到旁边的死者）、发红光的精英和关底。爆头伤害 2.2 倍。
-- 枪口下方有常亮的战术灯；红色油桶和气瓶可以引爆。
+- **The banquet**: a ~10-minute zombie level (survivor-type). Rules are in `src/chinatown/run.js`; all numbers are in the `RUN` object in `src/chinatown/runtune.js`.
+  - **Three stoves**: the dead keep coming in without waves: appetizer, hot stir-fry, main course, and blazing hot, each more and faster than the previous; the "swollen corpses" that join during the hot stir-fry explode on their own.
+    Every time you serve one stove you advance to the next course. One stove cooks one dish: stir three times (the wok handle stays in your hand, you can't shoot, but you can move; each stir sprays fire forward from the wok), after each stir the wok returns to the stove top, and the dish cooks itself; during this time you can walk away, but you must return by the deadline to stir again, or it will overcook; after three stirs it gets packed up. Three orders delivered, the signature dish hits the table, and knocking it down is the only way to open it; escaping means clearing the level.
+  - **Unlimited weapons**: at the start, "Order the Main Dish" is a three-way choice; afterwards new weapons appear in upgrade tickets, and there are five weapon crates on the street per level. The pistol LK-4 has infinite ammo but is the weakest; it's the guaranteed pick.
+    There are fourteen weapons in total: LK-9, LK-4, plus twelve in `arsenal/`. At the start only six are selectable; the rest are unlocked by cumulative performance (kill counts, seeing the finale, clearing a level, turning off all alarms, clearing at chili level or higher), stored in `wokingdead.profile.v1`. Only "low" chili is currently open: medium and "extreme" chili are locked in the menu, and will be added as new levels later, so the "Dragon-Sublimation" weapon unlocked by clearing at chili level or higher is temporarily unavailable.
+  - **Four kinds of ammo, all must be collected**: bullets, heavy rounds, fire cargo, and hardware; each has a cap, and weapons of the same kind share them; ritual scrolls and two melee weapons don't consume ammo. Sources: ammo packs dropped by the dead (random among four kinds, the kind missing from your current weapon is the easiest to get), lit supply crates (eight of the twelve positions have stock each level, two of each kind; the lamp color indicates the kind; after taking one, restock once a minute, the first time you must find it yourself; the on-screen markers appear when they come near, and you find distant ones by the lamp), and disciplined corpses. When empty, it automatically switches to a weapon with ammo. **After changing ammo once, all weapons on your person have their magazines filled** (each with its own ammo), so when empty, switch weapons first, find an empty moment, then reload.
+  - **The starting street is quiet**: a few dozen walkers wandering the street, they don't come to you on their own; they only approach when you get close, kill them, or shoot near them.
+    New walkers appearing during the appetizer stage also wander; they start chasing the player from the hot stir-fry onward.
+  - **Stove details**: the three big stalls' oil pot stoves (where the alarm used to be), all cold at the start, order is up to you, and only one dish can be cooked at a time.
+    The corpse wave ramps up with each of the three stirs: few people at the first serving, most at the third; two fast groups of walkers arrive at the start of the second stage, one elite at the third; each time you serve one dish, the next gets one more dangerous tier. If you don't return to the stove by the deadline, it overcooks once (each overcook drops the reward tier by one), then burns (30 more seconds; it still counts as one order but gives nothing). Every dish heals, gives red packets, and has three random signature dishes (e.g., soup adds a health cap, ingredients are maxed and add an ammo cap, fortune gives more red packets), reshuffled each level; revealed at packing. Numbers are in `RUN.stove`.
+  - **No automatic healing**: health comes from collecting and choosing. Killing a delivery box (white box, heal 25; when health is low it's more likely to drop, elites always drop three boxes), the old-fire soup has a limit and heals only this segment, and full health upon the finale's entrance. Numbers are in `RUN.heal`.
+  - **Goulash energy and spices**: killing goulash energy levels up; when full, pick one of three tickets (twelve spices, three layers each: damage, fire rate, ammo cap, reload, health, movement speed, kill explosion, drops, plus four enchantments: ignite, electric shock, bone-soul, and talisman). During selection the street almost stops, the screen darkens; release the mouse, the player stands still to order, no time limit.
+  - **Elites and the finale**: elites ("hard dishes") appear about once a minute starting at 110 seconds, each tougher than the last, alternating between two kinds: the big peeled one has high health, the "hunters" in gang disguise have half health but keep up with the player and are heavier; upon the finale's entrance the player is at full health.
+  - **Distinct looks**: the finale, the two elites, the exploding swollen corpses, and the fast groups of walkers each have their own model (in `RUN.bodies`), no longer distinguished only by glow color.
+    Fast groups: three walkers come out together from the same place, thin health, faster than normal walkers, appearing from the hot stir-fry onward. These models are downloaded only after the start; before that they look as before; character textures are split by quality (`BODY_TEX` in `zombietune.js`: `low` all 1024, `medium` new models 1024, higher uses the original 2048 images).
+    Mobile defaults to `low`; after raising it in settings and re-entering the page, it takes effect like on desktop.
+  - **Red packets upgrade weapons**: elites ("hard dishes"), finished stoves, and the finale drop red packets; when picked up, **the weapon in your hand** levels up (max five levels); at level three you choose one of the two forms (alpha/beta).
+    About ten red packets per level: either two weapons max out, or all five reach level three — specialization or all, your choice.
+  - **States and reactions**: four states — burn, electric shock, bone-soul, and suppression; pairs of states that meet trigger explosion, conductive mist, soul-sealing, and lightning.
+  - **Alarms**: three alarms are optional "burst" events: turning one off draws a half-minute corpse wave, during which goulash energy doubles, ammo is topped up, and one red packet drops. At the end, clearing the level counts 2 points, each off alarm adds 1 point.
+- **Eat to satisfaction**: endless waves, supplies and healing between waves, record the highest score (following the original rules).
+- Zombies: normal walkers (some run, some crawl after their legs are broken), heavier "heavy" zombies; the banquet also has exploding swollen corpses (they explode when close or killed, and can also blow up nearby dead), elites and the finale with red glow. Headshot damage is 2.2x.
 
-## 文件
+A tactical light is always lit below the gun barrel; red barrels and gas can be detonated.
 
-| 路径 | 内容 |
+## Files
+| Path | Content |
 | --- | --- |
-| `index.html`、`src/main.js`、`src/style.css` | 页面、入口、界面样式（标题页、HUD、菜单、设置面板） |
-| `src/i18n/` | 多语言：`index.js` 负责语言选择、文案查找、DOM 绑定和按语言加载界面字体；`locales/` 是四份语言包 |
-| `src/game.js` | 原版发布包：内嵌 Three.js r180、渲染、武器、输入、HUD、任务状态机；唐人街的世界参数在其中的 `CT` 对象 |
-| `src/chinatown/level.js` | 街区布局、人行道、出生点、任务目标，返回游戏要求的关卡接口 |
-| `src/chinatown/buildings.js` | 商铺楼生成器：凹窗、店面、招牌、阳台、消防梯、檐顶 |
-| `src/chinatown/shopfit.js` | 店铺内景（橱窗和半拉卷闸后面的真实房间，载入时烘焙光照）与帆布遮阳篷 |
-| `src/chinatown/landmarks.js` | 牌楼、关帝庙、检疫关卡、街口围挡、警报器、灯笼 |
-| `src/chinatown/market.js` | 街市大厅：各行档口、玻璃天窗、过道里的灯和杂物 |
-| `src/chinatown/vehicles.js` | 程序化车辆：的士、轿车、面包车、小巴、货车、军车、巴士（`node scripts/vehicles/preview.mjs <车型> <输出.png>` 离线出图看形状） |
-| `src/chinatown/dressing.js` | 路灯、灯笼串、电线、停放的车辆、红绿灯与街名牌、摊位杂物、后巷与天井 |
-| `src/chinatown/backdrop.js` | 街口之外的延伸街区、远处高楼、军车与直升机 |
-| `src/chinatown/signs.js` | 用 Canvas 绘制的霓虹招牌、牌匾、橱窗、海报、血迹图集 |
-| `src/chinatown/lights.js` | 局部光源调度（固定数量的点光源在所有发光体之间轮换）和枪灯 |
-| `src/chinatown/kit.js` | 材质、几何批量合并、GLB 道具、碰撞的工具库 |
-| `src/chinatown/zombies.js` | 僵尸：骨骼动画、寻路、感知、近战、分部位命中；精英、关底、胀尸是带倍率和自发光的变体；受定身、减速、恐惧、击退的控制 |
-| `src/chinatown/run.js` | 套餐（肉鸽关卡）的全部规则：时间线刷怪、镬气与调料、弹药掉落与补给箱、武器箱、红包与岔路、精英、关底、解锁 |
-| `src/chinatown/runtune.js` | 套餐的全部数值 `RUN`（纯数据，武器试验场也读它） |
-| `src/chinatown/runflow.js` | 套餐的纯规则：时间线、刷什么、击杀给多少镬气、掉什么弹药。游戏和数值模拟器（`scripts/balance/`）共用 |
-| `src/chinatown/zombietune.js` | 僵尸的数值表（纯数据，试验场的测试台也读它） |
-| `src/chinatown/range.js` | 靶场（`/?range=1`）：套餐关掉时间线，加一块调试面板。见下面「调试」 |
-| `src/chinatown/doors.js` | 首页、靶场、陈列馆（`/gallery/`）之间跳转的地址。首页顶栏的「家伙陈列」「试菜靶场」两个入口用它 |
-| `src/chinatown/loadout.js` | 一局里带着的武器和四种弹药池：换武器（数字键按捡到的顺序）、等级与形态、打空自动换枪 |
-| `src/chinatown/wheel.js` | 武器轮盘：按住切枪键时把带着的武器排成一圈，鼠标或右摇杆指向、触屏点选 |
-| `src/chinatown/armory.js` | 把 `arsenal/` 的十二把武器接进游戏：模型和双手画在武器图层，特效亮度按场景校正，提前把每把画一遍免得第一次上手卡顿 |
-| `src/chinatown/armtargets.js` | 让 `arsenal/` 的战斗逻辑打在游戏的僵尸上。规则（伤害、状态、反应、附魔调料）不在这里，在两边共用的 `arsenal/src/combat/status.js` |
-| `src/chinatown/runhud.js` | 关卡界面：倒计时与菜名、镬气条、调料、关底血条、提示、小票、武器栏、弹药池 |
-| `src/chinatown/pickups.js` | 弹药包、红包、武器箱和补给箱指示灯的模型 |
-| `src/chinatown/supplies.js` | 补给箱的位置：金龙街十二处（烘进街景） |
-| `src/chinatown/audio.js` | 僵尸语音、城市环境声、警报器、命中确认与套餐里的拾取和小票声；把试验场的武器声音并进游戏的声音表 |
-| `src/engine/three.js` | 把内嵌的 Three.js 以 `three` 的名字导出，供官方加载器使用 |
-| `src/settings.js` | 设置存储 |
-| `src/bootguard.js` | 开机时用保存的画质；手机上因画质过高被浏览器杀掉页面后，下次自动退回自动档 |
-| `tests/e2e/` | 浏览器冒烟测试（暂停使用）：用真实点击走标题 → 开镬 → 暂停 → 死亡 → 重试 |
-| `.github/` | CI（检查和构建，不跑浏览器测试）、PR 和 issue 模板 |
-| `public/assets/` | 贴图、道具、僵尸、字体（`fonts/ui` 界面字体，`fonts/world` 场景贴图字体）、音效 |
-| `scripts/assets/` | 素材下载与转换脚本、素材清单；`build-ui-fonts.py` 按语言包生成界面字体子集 |
-| `arsenal/` | 肉鸽武器的试验场（模型、特效、战斗逻辑、靶场），可以单独运行；游戏本体直接导入其中的武器、特效和战斗模块，所以它必须和游戏一起发布。试验场只管看模型和握法；**靶场在游戏里**（`/?range=1`），试验场的「靶场」按钮会带着当前武器直接打开它。见 [arsenal/README.md](arsenal/README.md) 和 [武器设计](docs/weapons-roguelike.md) |
-| `upstream/` | 提取时的原件和来源记录，不应直接编辑 |
+| `index.html`, `src/main.js`, `src/style.css` | page, entry, interface styles (title page, HUD, menus, settings panel) |
+| `src/i18n/` | multilingual: `index.js` handles language selection, copy lookup, DOM binding, and loading interface fonts per language; `locales/` is the four language packs |
+| `src/game.js` | original release package: embedded Three.js r180, rendering, weapons, input, HUD, task state machine; the world parameters of Chinatown are in its `CT` object |
+| `src/chinatown/level.js` | street layout, sidewalks, spawn points, task objectives, returns the level interface required by the game |
+| `src/chinatown/buildings.js` | shop building generator: punched windows, storefronts, signs, balconies, fire escapes, eaves |
+| `src/chinatown/shopfit.js` | shop interior (real room behind the window display and half-open shutter, lit at load time) and canvas sun shades |
+| `src/chinatown/landmarks.js` | archways, Kun deity temple, quarantine level, street entrance barricades, alarm devices, lanterns |
+| `src/chinatown/market.js` | street market hall: ticket booths, glass ceiling, lights and clutter in the aisles |
+| `src/chinatown/vehicles.js` | procedural vehicles: taxis, sedans, vans, minibuses, trucks, military vehicles, buses (offline shape preview via `node scripts/vehicles/preview.mjs <vehicle type> <output.png>`) |
+| `src/chinatown/dressing.js` | street lamps, lantern strings, wires, parked vehicles, traffic lights and street name signs, stall clutter, alleys and courtyards |
+| `src/chinatown/backdrop.js` | extended street area beyond the street entrance, distant high-rises, military vehicles and helicopters |
+| `src/chinatown/signs.js` | neon signs, plaques, windows, posters, and bloodstain image sets drawn with Canvas |
+| `src/chinatown/lights.js` | local light source scheduling (a fixed number of point lights rotate among all lit objects) and gun lights |
+| `src/chinatown/kit.js` | material, geometry batch merging, GLB props, collision helpers |
+| `src/chinatown/zombies.js` | zombies: skeletal animation, pathfinding, perception, melee, per-part hit detection; elites, finale, and swollen corpses are variants with multipliers and self-glow; control of freeze, slow, fear, and stagger |
+| `src/chinatown/run.js` | all rules of the banquet (meatball level): timeline monster spawning, goulash energy and spices, ammo drops and supply crates, weapon crates, red packets and branches, elites, finale, unlocks |
+| `src/chinatown/runtune.js` | all numbers of the banquet `RUN` (pure data, also read by the weapon arsenal) |
+| `src/chinatown/runflow.js` | pure rules of the banquet: timeline, what gets spawned, how much goulash energy kills give, what ammo drops. Shared by the game and the numeric simulator (`scripts/balance/`) |
+| `src/chinatown/zombietune.js` | zombie numbers table (pure data, also read by the arsenal's test bench) |
+| `src/chinatown/range.js` | firing range (`/?range=1`): the banquet's timeline is turned off, plus a debug panel. See "Debug" below |
+| `src/chinatown/doors.js` | addresses between the title page, firing range, and gallery (`/gallery/`). The two entries in the title bar — "Arsenal display" and "Test range" — use it |
+| `src/chinatown/loadout.js` | weapons and four ammo pools carried in a level: switching weapons (number keys in pickup order), levels and forms, auto-reload on empty |
+| `src/chinatown/wheel.js` | weapon wheel: while holding the switch key, the carried weapons are arranged in a circle; mouse or right stick aims, touch taps select |
+| `src/chinatown/armory.js` | wires the twelve weapons from `arsenal/` into the game: models and hands are drawn on the weapon layer, effect brightness is corrected per scene, and each weapon is pre-drawn once to avoid hitches on first use |
+| `src/chinatown/armtargets.js` | makes the battle logic from `arsenal/` operate on the game's zombies. Rules (damage, states, reactions, spice layers) are not here; they are in the shared `arsenal/src/combat/status.js` on both sides |
+| `src/chinatown/runhud.js` | level interface: countdown and dish names, goulash energy bar, spices, finale health bar, hints, tickets, weapon bar, ammo pools |
+| `src/chinatown/pickups.js` | models of ammo packs, red packets, weapon crates, and supply crate indicators |
+| `src/chinatown/supplies.js` | supply crate locations: twelve in Golden Dragon Street (baked into the street scene) |
+| `src/chinatown/audio.js` | zombie voices, city ambience, alarm devices, hit confirmation, and pickup/ticket sounds in the banquet; merges the arsenal's weapon sounds into the game's sound table |
+| `src/engine/three.js` | exports the embedded Three.js under the name `three`, for official loaders |
+| `src/settings.js` | settings storage |
+| `src/bootguard.js` | uses the saved quality on boot; on mobile, when the browser kills the page due to too-high quality, it automatically falls back to auto next time |
+| `tests/e2e/` | browser smoke tests (paused): real clicks through title → wok → pause → death → retry |
+| `.github/` | CI (checks and build, no browser tests), PR and issue templates |
+| `public/assets/` | textures, props, zombies, fonts (`fonts/ui` interface fonts, `fonts/world` scene texture fonts), audio |
+| `scripts/assets/` | asset download and conversion scripts, asset list; `build-ui-fonts.py` generates interface font subsets per language pack |
+| `arsenal/` | the meatball weapon arsenal (models, effects, battle logic, firing range), runnable on its own; the game imports its weapons, effects, and battle modules directly, so it must be published together with the game. The arsenal only serves to view models and handling; **the firing range is in the game** (`/?range=1`), and the arsenal's "firing range" button opens it directly with the current weapon. See [arsenal/README.md](arsenal/README.md) and [Weapon Design](docs/weapons-roguelike.md) |
+| `upstream/` | original files and source records from extraction; should not be edited directly |
+For implementation reading, see [Architecture and Code Navigation](docs/architecture.md), asset sources and licenses at [Assets Sources and Licenses](docs/assets.md).
+Dash's decided directions at [Decisions and Preferences](docs/decisions.md), per-feature progress and unverified items at [Status](docs/status.md), pitfalls at [Pitfalls](docs/pitfalls.md).
 
-实现导读见 [架构与代码导航](docs/architecture.md)，素材来源和许可见 [素材来源与许可](docs/assets.md)。
-Dash 定下的方向见 [决定与偏好](docs/decisions.md)，各功能的进度和待验证项见 [现状](docs/status.md)，踩过的坑见 [踩过的坑](docs/pitfalls.md)。
+## Debug
 
-## 调试
+- `window.__G`: game context (player / weapon / level / enemies / game, etc.).
+- `window.__ready`, `window.__fatal`, `window.__errors`: initialization and runtime errors.
+- `window.__stats()`: rendering stats and current game state.
+- `/?autostart=1&noaudio=1`: skip straight to the mission past the title page, handy for smoke verification.
+- `/?cam=x,y,z,lx,ly,lz`: fixed camera, `&noweapon=1` hides the weapon, handy for checking scenes in screenshots.
+- `/?q=low|medium|high|ultra`: specify quality tier; `/?unlock=all`: unlock all weapons.
+- `/?bench=1`: cruise along a camera path and measure frame times.
+- `/?look=0`: revert to the look before adjusting main light, post-processing, and streetlamp effects, for comparison; `/?sun=azimuth,elevation,intensity` (degrees, azimuth 0 facing straight east of the street) temporarily shifts the sun; `/?fx=glow:0,halo:0,rainLit:0,probe:0,lightning:0` disables or tweaks individual streetlamp effects one at a time. Values in `src/chinatown/look.js`. `__G.events.emit("thunder", { intensity: 1 })` fires one lightning bolt immediately.
+- `window.__G.run`: banquet level. `state` is the current round's state, `tune` is all numbers, `loadout` is weapons and ammo; `debug.addXp(n)`, `debug.setTime(seconds)`, `debug.envelope()`, `debug.pack("heavy")`, `debug.give("flamer")`, `debug.set("shotgun", 5, "b")` are used to directly spawn upgrades, finale, red packets, ammo packs, new weapons, and weapons of specified level and form. `/?pool=1` uses the mobile 30-zombie pool even on desktop.
+- `/gallery/`: **Gallery**, the `arsenal/` display case: view models of the twelve weapons, both hands, and upgrade cards. Automatically generated when building the site (`dist/gallery/`), with an entry in the title bar; on the dev server this address redirects to the arsenal (run `npm run arsenal` first).
+- `/?range=1`: **Firing Range** (also an entry in the title bar). It's the banquet itself, just with the timeline turned off and replaced by a left-side panel you set up manually (`src/chinatown/range.js`): streets, zombies, weapons, spices, ammo, visuals are all real, so what you test here is what you play. The panel can set any weapon (including LK-9, LK-4) to any level and form, add layers to any spice, pick "infinite" or "banquet" for ammo, set zombies to "stand / approach / horde (ratios of appetizer, hot stir-fry, main course, blazing hot)", spawn normal walkers, runners, heavies, swollen corpses, elites, finale individually, and view per-second damage, kills, damage taken, and ammo consumption; the "Models" row swaps in one of the seven new zombie models still under trial (see docs/assets.md) — pick one and it performs everything, "New mix" spawns all seven together, "Lineup" lines them up in two rows, models download only when selected; the bottom "Numbers" can edit the shared numeric table directly while the game runs (states and reactions, level multipliers, zombies, ammo, spices, elite / finale / swollen corpse, effect brightness), and "Copy changes" lists what changed and which file to write back to. Release Tab / pull back mouse (no pause).
+  The panel's state is stored in the address bar (`&w=&b=&lv=&spice=&ammo=meal&z=stand|advance|horde|lineup|none&course=&body=mix|<model name>&god=0&tickets=1`) and refreshes back to original — the dev server refreshes on every save, so after changing code or numeric tables you're right back at the same scene. The range doesn't record performance or unlock anything.
+- `/?w=flamer&b=a&lv=5&spice=chili:2,fire:3`: same set of address parameters as the weapon arsenal. Starts with this weapon's form (`b` is `a` / `b`, `lv` 1–5) and these spices (`name:layers`, names from `RUN.spices` in `runtune.js`), skipping the opening three-way choice. A configuration tuned in the arsenal can be tried in the real level with a different address.
+- `/?lang=ja`: specify interface language (not written to storage).
 
-- `window.__G`：游戏上下文（player / weapon / level / enemies / game 等）。
-- `window.__ready`、`window.__fatal`、`window.__errors`：初始化和运行错误。
-- `window.__stats()`：渲染统计和当前游戏状态。
-- `/?autostart=1&noaudio=1`：跳过标题直接进入任务，便于冒烟验证。
-- `/?cam=x,y,z,lx,ly,lz`：固定相机，`&noweapon=1` 隐藏武器，方便截图检查场景。
-- `/?q=low|medium|high|ultra`：指定画质档位；`/?unlock=all`：全部武器解锁。
-- `/?bench=1`：沿镜头路径巡航并统计帧耗时。
-- `/?look=0`：换回调整主光、后期和街灯效果之前的画面，用来对比；`/?sun=方位,仰角,强度`（度，方位 0 是正对街东头）临时挪太阳；
-  `/?fx=glow:0,halo:0,rainLit:0,probe:0,lightning:0` 单独关掉或调某一项街灯效果。数值在 `src/chinatown/look.js`。
-  `__G.events.emit("thunder", { intensity: 1 })` 立刻打一次闪电。
-- `window.__G.run`：套餐关卡。`state` 是当前局的状态，`tune` 是全部数值，`loadout` 是武器和弹药；`debug.addXp(n)`、
-  `debug.setTime(秒)`、`debug.envelope()`、`debug.pack("heavy")`、`debug.give("flamer")`、`debug.set("shotgun", 5, "b")`
-  用来直接造出升级、关底、红包、弹药包、新武器，以及指定等级和形态的武器。`/?pool=1` 在电脑上也用手机的 30 只僵尸池。
-- `/gallery/`：**陈列馆**，`arsenal/` 的展柜：看十二把武器的模型、双手、升级卡。构建站点时自动生成（`dist/gallery/`），
-  首页顶栏有入口；开发服务器上这个地址会转到试验场（先 `npm run arsenal`）。
-- `/?range=1`：**靶场**（首页顶栏也有入口）。就是套餐本身，只是关掉了时间线，换成左边一块面板手动摆（`src/chinatown/range.js`）：
-  街道、僵尸、武器、调料、弹药、画面全是真的，所以在这里试到的就是玩到的。面板能把任意一把武器（含 LK-9、LK-4）调到任意等级和形态、
-  给任意调料加层、弹药选「无限」或「套餐」、让僵尸「站桩 / 逼近 / 尸潮（按前菜、热炒、大菜、猛火的配比）」、单独召行尸、奔尸、重型、
-  胀尸、精英、关底，看每秒伤害、击杀、受伤和耗弹；「模型」一行把还在试用的七个新僵尸模型（见 docs/assets.md）换上场——
-  选一个就全由它来演，「新的混编」是七个一起上，「列队」让它们站成两排，模型选中时才下载；最下面的「数值」能在游戏运行时直接改共用的数值表（状态与反应、等级倍率、僵尸、弹药、
-  调料、精英 / 关底 / 胀尸、特效亮度），「复制改动」列出改了什么、该写回哪个文件。Tab 松开 / 收回鼠标（不会暂停）。
-  面板的状态记在地址里（`&w=&b=&lv=&spice=&ammo=meal&z=stand|advance|horde|lineup|none&course=&body=mix|<模型名>&god=0&tickets=1`），刷新回到原样——
-  开发服务器每次存盘都会刷新，所以改代码、改数值表之后直接回到同一个场面。靶场不记战绩、不解锁。
-- `/?w=flamer&b=a&lv=5&spice=chili:2,fire:3`：和武器试验场同一组地址参数。带着这把武器的这个形态（`b` 是 `a` / `b`，`lv` 1–5）
-  和这些调料（`名字:层数`，名字见 `runtune.js` 的 `RUN.spices`）开局，跳过开局的三选一。在试验场里调好的配置换个地址就能进真实关卡试。
-- `/?lang=ja`：指定界面语言（不写入存储）。
+Frame rates of background tabs are limited by browsers; don't treat the background frame rate during automatic checks as real performance.
+Settings and records are stored in the current site's localStorage; to avoid losing old saves, settings and records keep using the `saltline.*` key names, language choice is stored in `wokingdead.lang`, and banquet unlock progress is stored in `wokingdead.profile.v1`.
 
-后台标签页的帧率会被浏览器限制，不应把自动检查时的后台帧率当作真实性能。
-设置和纪录保存在当前站点的 localStorage；为了不丢失旧存档，设置和纪录仍沿用 `saltline.*` 键名，语言选择存于 `wokingdead.lang`，
-套餐的解锁进度存于 `wokingdead.profile.v1`。
+## Notes
 
-## 说明
+- What you got is the publicly released compressed package; there's no original project; `src/game.js` only has its layout restored, and the compressed variable names are preserved.
+- First load of the production build downloads about 28 MB (zombie models 12 MB, textures and props 13 MB, scripts about 1.8 MB, interface fonts about 0.4 MB per language). The old embedded version (v8, about 1.9 MB) has no entry point that can open and is no longer loaded; the original is preserved in `upstream/`.
+- Zombie characters and animations come from Mixamo, with a license different from the rest of the CC0 assets; please read [Assets Sources and Licenses](docs/assets.md) before public release.
+- The original author's credit and link to the original version are in "Settings → About"; no separate open-source license has been given for the original game.
+- When adding or changing interface copy: edit only the language packs in `src/i18n/locales/` (English is the baseline; missing keys fall back to English), then regenerate the interface font subsets; see [Assets Sources and Licenses](docs/assets.md#interface-fonts).
 
-- 拿到的是公开发布的压缩包，没有原始工程；`src/game.js` 只恢复了排版，压缩后的变量名仍然保留。
-- 生产构建首次加载约下载 28 MB（僵尸模型 12 MB，贴图与道具 13 MB，脚本约 1.8 MB，界面字体每种语言约 0.4 MB）。
-  原版内嵌的旧版本（v8，约 1.9 MB）没有入口能打开，已不再加载；原件仍保存在 `upstream/`。
-- 僵尸角色和动作来自 Mixamo，许可不同于其余 CC0 素材，公开发布前请阅读 [素材来源与许可](docs/assets.md)。
-- 原作者的署名与原版链接放在「设置 → 关于」里；未给原游戏另行指定开源许可证。
-- 新增或修改界面文案：只改 `src/i18n/locales/` 里的语言包（英文是基准，缺的键回退到英文），然后重新生成界面字体子集，
-  见 [素材来源与许可](docs/assets.md#界面字体)。
+## Play Statistics
 
-## 游玩统计
-
-线上版本使用匿名编号记录每局结局、武器与成长、弹药和过程快照，用于调整数值；也记录粗粒度的设备信息（系统、浏览器、型号、GPU）和帧率，用于性能优化。日志接口与部署、查询方式见 [游玩日志与数值统计](docs/telemetry.md)。
+The online version uses an anonymous ID to record each round's outcome, weapons and progression, ammo and process snapshots, used for adjusting numbers; it also records coarse device information (system, browser, model, GPU) and frame rate, used for performance optimization. The log interface, deployment, and query methods are at [Play Logs and Numeric Statistics](docs/telemetry.md).
